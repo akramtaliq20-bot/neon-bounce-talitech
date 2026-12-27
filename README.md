@@ -1,2 +1,2 @@
 # neon-bounce-talitech
-this is bounce game create feom Tali-tech by AkramTaliq
+this is bounce game created from Tali-tech by AkramTaliq
