@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0d0f1a" />
-  <title>Neon Bounce - Akram Taliq | Taliq Tech</title>
+  <title>Neon Bounce - Akram Taliq | Taliq-tech</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -195,6 +195,14 @@
       width: 100%;
     }
 
+    .intro-sub-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
     .neon-btn {
       background: rgba(0, 230, 255, 0.2);
       color: #ffffff;
@@ -212,7 +220,7 @@
       color: #ffd166;
       border: 1px solid rgba(255, 209, 102, 0.65);
       border-radius: 10px;
-      padding: 10px 22px;
+      padding: 10px 18px;
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 1px;
@@ -557,13 +565,16 @@
     <div id="intro-vignette" aria-hidden="true"></div>
 
     <div class="intro-content">
-      <img class="intro-logo" src="./icon-192.png" alt="Taliq Tech Logo" onerror="this.style.display='none'" />
-      <div class="intro-badge">TALIQ TECH</div>
+      <img class="intro-logo" src="./icon-192.png" alt="Taliq-tech Logo" onerror="this.style.display='none'" />
+      <div class="intro-badge">TALIQ-TECH</div>
       <h1 class="intro-title">NEON BOUNCE</h1>
       <p class="intro-credit">By Akram Taliq • Official Portfolio Edition</p>
       <div class="intro-actions">
         <button id="play-btn" class="neon-btn" type="button">PLAY GAME</button>
-        <button id="intro-bio-btn" class="secondary-btn" type="button">Akram Taliq Portfolio</button>
+        <div class="intro-sub-row">
+          <button id="intro-bio-btn" class="secondary-btn" type="button">Akram Taliq Portfolio</button>
+          <button id="intro-sound-btn" class="secondary-btn" type="button">🔊 Intro Sound</button>
+        </div>
       </div>
     </div>
   </div>
@@ -620,7 +631,7 @@
       <div class="pf-section-title">About Me</div>
       <p class="pf-lead">
         My name is Akram Taliq, a 20-year-old Ugandan software engineer, digital developer, video editor,
-        graphic designer and motion graphics designer. I am the CEO of Taliq Tech and the owner of
+        graphic designer and motion graphics designer. I am the CEO of Taliq-tech and the owner of
         Bashirah Daawa Media, a media platform dedicated to spreading Islam through creative digital content.
       </p>
 
@@ -629,7 +640,7 @@
         <div><strong>Age:</strong> 20 Years</div>
         <div><strong>Nationality:</strong> Ugandan</div>
         <div><strong>Country:</strong> Uganda</div>
-        <div><strong>Company:</strong> Taliq Tech</div>
+        <div><strong>Company:</strong> Taliq-tech</div>
         <div><strong>Media:</strong> Bashirah Daawa Media</div>
       </div>
 
@@ -677,7 +688,7 @@
         </div>
         <div class="pf-card">
           <div class="pf-card-icon">🚀</div>
-          <h4>Taliq Tech</h4>
+          <h4>Taliq-tech</h4>
           <p>A technology brand focused on software, digital development and innovation.</p>
           <span class="pf-tag">CEO</span>
         </div>
@@ -731,7 +742,7 @@
     document.getElementById("pf-year").textContent = new Date().getFullYear();
 
     // ---------- OFFLINE CACHE (Standalone Service Worker) ----------
-    const CACHE_NAME = "neon-bounce-talitech-v4";
+    const CACHE_NAME = "neon-bounce-taliqtech-v8";
     const ASSETS = [
       "./",
       "./index.html",
@@ -750,6 +761,7 @@
     // ---------- SOUND ENGINE (Web Audio API) ----------
     let audioCtx = null;
     let soundEnabled = true;
+    let introSoundPlayed = false;
 
     function unlockAudio() {
       if (!audioCtx) {
@@ -757,8 +769,9 @@
         if (AudioContextClass) audioCtx = new AudioContextClass();
       }
       if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
+        return audioCtx.resume().catch(() => {});
       }
+      return Promise.resolve();
     }
 
     function playTone(freq, duration = 0.08, type = "sine", volume = 0.1, slideTo = null) {
@@ -780,6 +793,15 @@
     }
 
     const sfx = {
+      intro() {
+        if (!soundEnabled || !audioCtx || audioCtx.state !== "running") return;
+        const notes = [523.25, 659.25, 783.99, 987.77];
+        notes.forEach((freq, idx) => {
+          setTimeout(() => {
+            playTone(freq, idx === notes.length - 1 ? 0.28 : 0.11, "triangle", 0.09, freq * 1.02);
+          }, idx * 95);
+        });
+      },
       start() {
         playTone(330, 0.09, "triangle", 0.12, 440);
         setTimeout(() => playTone(523, 0.12, "triangle", 0.12, 660), 80);
@@ -803,11 +825,42 @@
       }
     };
 
+    function triggerIntroSoundOnce() {
+      if (introSoundPlayed || introScreen.style.display === "none") return;
+      unlockAudio().then(() => {
+        if (audioCtx && audioCtx.state === "running" && !introSoundPlayed) {
+          introSoundPlayed = true;
+          sfx.intro();
+        }
+      });
+    }
+
     const soundBtn = document.getElementById("sound-btn");
     soundBtn.addEventListener("click", () => {
-      unlockAudio();
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      unlockAudio().then(() => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      });
+    });
+
+    document.getElementById("intro-sound-btn").addEventListener("click", () => {
+      unlockAudio().then(() => {
+        if (!soundEnabled) {
+          soundEnabled = true;
+          soundBtn.textContent = "🔊";
+        }
+        introSoundPlayed = true;
+        sfx.intro();
+      });
+    });
+
+    // Attempt intro sound on first user gesture while on the intro screen
+    ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, triggerIntroSoundOnce, { once: true, passive: true });
+    });
+
+    window.addEventListener("load", () => {
+      setTimeout(triggerIntroSoundOnce, 200);
     });
 
     // ---------- UI ELEMENTS ----------
@@ -1294,19 +1347,21 @@
     });
 
     document.getElementById("play-btn").addEventListener("click", () => {
-      unlockAudio();
-      sfx.start();
+      unlockAudio().then(() => {
+        sfx.start();
+      });
       introScreen.classList.add("is-leaving");
       setTimeout(() => { introScreen.style.display = "none"; }, 350);
       startNewGame();
     });
 
     retryBtn.addEventListener("click", () => {
-      unlockAudio();
+      unlockAudio().then(() => {
+        if (!paused) sfx.start();
+      });
       if (paused) {
         togglePause();
       } else {
-        sfx.start();
         startNewGame();
       }
     });
