@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -414,8 +414,7 @@
       .secondary-btn {
         animation: none;
       }
-    }
-  </style>
+    }e>
 </head>
 <body>
 
@@ -475,9 +474,9 @@
         </div>
       </div>
       <p class="bio-body">
-        Akram Taliq is a Ugandan software developer, digital publisher, and CEO of Tali-tech
+        Akram Taliq is a Ugandan software developer, digital publisher, and CEO of Taliq-tech ,ceo Bashirah Daawa Media with BDM Media Team
         in Uganda, building mobile web apps, offline record-keeping tools, graphic design systems,
-        and arcade games.
+        and games he is aslo a graphics designer and video editor
       </p>
       <ul class="bio-meta">
         <li><strong>Location:</strong> Kampala, Uganda (Equatorial Kampala Mall, Room 352)</li>
@@ -502,7 +501,7 @@
   </div>
 
   <script>
-    // ---------- OFFLINE CACHE (Service Worker via Blob) ----------
+    // ---------- OFFLINE CACHE (Standalone Service Worker) ----------
     const CACHE_NAME = "neon-bounce-talitech-v2";
     const ASSETS = [
       "./",
@@ -514,42 +513,9 @@
     ];
 
     if ("serviceWorker" in navigator) {
-      const swCode = `
-        const CACHE_NAME = "${CACHE_NAME}";
-        const ASSETS = ${JSON.stringify(ASSETS)};
-        self.addEventListener("install", (event) => {
-          event.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-          );
-          self.skipWaiting();
-        });
-        self.addEventListener("activate", (event) => {
-          event.waitUntil(
-            caches.keys().then((keys) =>
-              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-            )
-          );
-          self.clients.claim();
-        });
-        self.addEventListener("fetch", (event) => {
-          if (event.request.method !== "GET") return;
-          event.respondWith(
-            caches.match(event.request).then((cached) => {
-              if (cached) return cached;
-              return fetch(event.request)
-                .then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match("./index.html"));
-            })
-          );
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: "application/javascript" });
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
     }
 
     // ---------- SOUND ENGINE (Web Audio API - No extra files needed) ----------
@@ -969,4 +935,3 @@
   </script>
 </body>
 </html>
-  
