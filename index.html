@@ -2,372 +2,971 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#070714" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Neon Bounce — Tali-tech</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0f1a" />
+  <title>Neon Bounce - Tali-tech</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at top, #14143a 0%, #070714 70%);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: #fff;
-      display: flex; align-items: center; justify-content: center;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0f1a;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      touch-action: none;
     }
 
-    /* Intro Splash Page */
+    /* ---------- GAME LAYOUT ---------- */
+    #game-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 230, 255, 0.14), transparent 45%),
+        linear-gradient(180deg, #0d0f1a 0%, #070811 100%);
+    }
+
+    #hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: rgba(13, 15, 26, 0.88);
+      border-bottom: 1px solid rgba(0, 230, 255, 0.25);
+      z-index: 10;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-label {
+      color: #7eeeff;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-right: 3px;
+    }
+
+    .hud-btn {
+      background: rgba(0, 230, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(0, 230, 255, 0.5);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ---------- ANIMATED INTRO SCREEN ---------- */
+    @keyframes neonKenBurns {
+      0%   { transform: scale(1.04) translate3d(-2%, -1.5%, 0); }
+      50%  { transform: scale(1.14) translate3d(2%, 1.5%, 0); }
+      100% { transform: scale(1.06) translate3d(-1%, 2%, 0); }
+    }
+
+    @keyframes neonScan {
+      0%   { transform: translateY(-100%); }
+      100% { transform: translateY(100vh); }
+    }
+
+    @keyframes introRise {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes playPulse {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(0, 230, 255, 0.45), inset 0 0 10px rgba(0, 230, 255, 0.15);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(0, 230, 255, 0.9), inset 0 0 16px rgba(0, 230, 255, 0.3);
+        transform: scale(1.03);
+      }
+    }
+
     #intro-screen {
-      position: fixed; inset: 0; z-index: 20;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 50% 40%, #1b1145 0%, #070714 75%);
-      text-align: center; padding: 24px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 32px 20px 54px;
+      gap: 14px;
+      z-index: 50;
+      text-align: center;
+      background: #0d0f1a;
+      transition: opacity 0.45s ease, transform 0.45s ease;
     }
-    #intro-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    .brand-badge {
-      padding: 8px 20px; border: 2px solid #00f0ff; border-radius: 999px;
-      font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
-      color: #00f0ff; box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
-      margin-bottom: 18px; font-weight: 700;
+    #intro-screen.is-leaving {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
     }
-    .game-title {
-      font-size: clamp(40px, 11vw, 62px); font-weight: 900; letter-spacing: 2px;
-      background: linear-gradient(90deg, #00f0ff, #ff2e97, #ffe600);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      text-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
+
+    #intro-bg-motion {
+      position: absolute;
+      inset: -8%;
+      background: url("./intro-bg.jpg") center / cover no-repeat;
+      animation: neonKenBurns 14s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    #intro-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(0, 230, 255, 0.14), transparent 55%),
+        linear-gradient(to bottom, rgba(13, 15, 26, 0.2), rgba(13, 15, 26, 0.92));
+      pointer-events: none;
+    }
+
+    #intro-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 90px;
+      background: linear-gradient(to bottom, transparent, rgba(0, 230, 255, 0.18), transparent);
+      animation: neonScan 4.5s linear infinite;
+      pointer-events: none;
+    }
+
+    .intro-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .intro-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      border: 2px solid rgba(0, 230, 255, 0.7);
+      box-shadow: 0 0 18px rgba(0, 230, 255, 0.5);
+      object-fit: cover;
+      animation: introRise 0.55s ease-out both;
+    }
+
+    .intro-badge {
+      color: #00e6ff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      animation: introRise 0.65s ease-out 0.08s both;
+    }
+
+    .intro-title {
+      margin: 0;
+      color: #ffffff;
+      font-size: 34px;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 18px rgba(0, 230, 255, 0.7);
+      animation: introRise 0.8s ease-out 0.16s both;
+    }
+
+    .intro-credit {
+      margin: 0 0 10px;
+      color: #d6f7ff;
+      font-size: 14px;
+      animation: introRise 0.8s ease-out 0.24s both;
+    }
+
+    .intro-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .neon-btn {
+      background: rgba(0, 230, 255, 0.2);
+      color: #ffffff;
+      border: 2px solid #00e6ff;
+      border-radius: 10px;
+      padding: 14px 38px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      animation: introRise 0.8s ease-out 0.34s both, playPulse 2s ease-in-out 1.2s infinite;
+    }
+
+    .secondary-btn {
+      background: rgba(13, 15, 26, 0.75);
+      color: #9ff4ff;
+      border: 1px solid rgba(0, 230, 255, 0.55);
+      border-radius: 10px;
+      padding: 10px 24px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      animation: introRise 0.8s ease-out 0.4s both;
+    }
+
+    /* ---------- DEVELOPER BIO MODAL ---------- */
+    #bio-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 7, 15, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: 70;
+    }
+
+    #bio-modal.show {
+      display: flex;
+    }
+
+    .bio-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #13182b 0%, #0b0e1a 100%);
+      border: 1.5px solid rgba(0, 230, 255, 0.65);
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 0 28px rgba(0, 230, 255, 0.25);
+    }
+
+    .bio-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       margin-bottom: 14px;
     }
-    .credit-box {
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.05);
-      padding: 12px 22px; border-radius: 12px;
-      margin-bottom: 34px;
-    }
-    .credit-line {
-      font-size: 15px; letter-spacing: 1px; color: #c7d2fe;
-    }
-    .credit-line strong {
-      color: #00f0ff; font-weight: 800;
-    }
-    .credit-author {
-      font-size: 18px; font-weight: 800; color: #ff2e97; margin-top: 4px;
-      letter-spacing: 1.5px;
-    }
-    #start-btn {
-      padding: 16px 46px; font-size: 18px; font-weight: 800; letter-spacing: 2px;
-      color: #070714; background: linear-gradient(90deg, #00f0ff, #4dffb8);
-      border: none; border-radius: 999px; cursor: pointer;
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
-      transition: transform 0.12s ease;
-    }
-    #start-btn:active { transform: scale(0.95); }
 
-    /* Game Container */
-    #game-wrap {
-      position: relative; width: 100%; max-width: 460px; height: 100%;
-      max-height: 860px; display: flex; flex-direction: column;
+    .bio-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      object-position: top center;
+      border: 1.5px solid #00e6ff;
+      flex-shrink: 0;
     }
-    #hud {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px; font-size: 14px; font-weight: 700;
-      letter-spacing: 1px; background: rgba(0, 0, 0, 0.35);
-      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+
+    .bio-role {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #00e6ff;
+      font-weight: 700;
     }
-    #hud span b { color: #00f0ff; }
-    canvas {
-      flex: 1; width: 100%; display: block;
-      background: #070714;
+
+    .bio-name {
+      margin: 2px 0 0;
+      font-size: 22px;
+      color: #ffffff;
     }
-    #overlay-msg {
-      position: absolute; inset: 0; display: none;
-      flex-direction: column; align-items: center; justify-content: center;
-      background: rgba(7, 7, 20, 0.82); text-align: center; padding: 24px;
+
+    .bio-company {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #a8ecff;
     }
-    #overlay-msg.show { display: flex; }
-    #overlay-title { font-size: 36px; font-weight: 900; color: #ff2e97; margin-bottom: 8px; }
-    #overlay-sub { font-size: 16px; color: #cbd5e1; margin-bottom: 24px; }
-    #restart-btn {
-      padding: 14px 36px; font-size: 16px; font-weight: 800;
-      color: #070714; background: #00f0ff; border: none; border-radius: 999px; cursor: pointer;
+
+    .bio-body {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #d9f6ff;
+    }
+
+    .bio-meta {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: #bceeff;
+    }
+
+    .bio-meta li {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 230, 255, 0.08);
+      border: 1px solid rgba(0, 230, 255, 0.2);
+    }
+
+    .bio-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    #recheck-offline-btn {
+      width: 100%;
+      background: rgba(0, 230, 255, 0.08);
+      color: #9ff4ff;
+      border: 1px solid rgba(0, 230, 255, 0.5);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #close-bio-btn {
+      width: 100%;
+      background: rgba(0, 230, 255, 0.2);
+      color: #ffffff;
+      border: 1.5px solid #00e6ff;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    /* ---------- GAME OVER / LEVEL CLEAR OVERLAY ---------- */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: rgba(7, 8, 17, 0.84);
+      backdrop-filter: blur(4px);
+      text-align: center;
+      z-index: 40;
+    }
+
+    #overlay.show {
+      display: flex;
+    }
+
+    #overlay h2 {
+      margin: 0;
+      font-size: 30px;
+      color: #00e6ff;
+      text-shadow: 0 0 16px rgba(0, 230, 255, 0.7);
+    }
+
+    #overlay p {
+      margin: 0;
+      font-size: 16px;
+      color: #d6f7ff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #intro-bg-motion,
+      #intro-scanline,
+      .intro-logo,
+      .intro-badge,
+      .intro-title,
+      .intro-credit,
+      .neon-btn,
+      .secondary-btn {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Intro Splash Page -->
+  <!-- ANIMATED INTRO SCREEN -->
   <div id="intro-screen">
-    <div class="brand-badge">TALI-TECH</div>
-    <div class="game-title">NEON BOUNCE</div>
-    <div class="credit-box">
-      <div class="credit-line">Designed from <strong>Tali-tech</strong></div>
-      <div class="credit-author">by AkramTaliq</div>
+    <div id="intro-bg-motion" aria-hidden="true"></div>
+    <div id="intro-vignette" aria-hidden="true"></div>
+    <div id="intro-scanline" aria-hidden="true"></div>
+
+    <div class="intro-content">
+      <img class="intro-logo" src="./icon-192.png" alt="Tali-tech Logo" onerror="this.style.display='none'" />
+      <div class="intro-badge">TALI-TECH</div>
+      <h1 class="intro-title">NEON BOUNCE</h1>
+      <p class="intro-credit">Designed from Tali-tech by Akram Taliq</p>
+      <div class="intro-actions">
+        <button id="play-btn" class="neon-btn" type="button">PLAY GAME</button>
+        <button id="intro-bio-btn" class="secondary-btn" type="button">Developer Bio</button>
+      </div>
     </div>
-    <button id="start-btn">PLAY GAME</button>
   </div>
 
-  <!-- Game Area -->
+  <!-- GAME AREA -->
   <div id="game-wrap">
     <div id="hud">
-      <span>SCORE <b id="score">0</b></span>
-      <span>LVL <b id="level">1</b></span>
-      <span>LIVES <b id="lives">3</b></span>
-      <span>BEST <b id="best">0</b></span>
+      <div class="hud-group">
+        <div><span class="hud-label">Score</span><span id="score">0</span></div>
+        <div><span class="hud-label">Best</span><span id="best">0</span></div>
+        <div><span class="hud-label">Lvl</span><span id="level">1</span></div>
+        <div><span class="hud-label">Lives</span><span id="lives">3</span></div>
+      </div>
+      <div class="hud-group">
+        <button id="hud-bio-btn" class="hud-btn" type="button">Bio</button>
+        <button id="sound-btn" class="hud-btn" type="button">🔊 ON</button>
+      </div>
     </div>
-    <canvas id="canvas"></canvas>
-    <div id="overlay-msg">
-      <div id="overlay-title">GAME OVER</div>
-      <div id="overlay-sub">Final Score: 0</div>
-      <button id="restart-btn">PLAY AGAIN</button>
+
+    <div id="canvas-container">
+      <canvas id="gameCanvas"></canvas>
     </div>
+  </div>
+
+  <!-- DEVELOPER BIO PAGE / MODAL -->
+  <div id="bio-modal" role="dialog" aria-modal="true" aria-labelledby="bio-title">
+    <div class="bio-card">
+      <div class="bio-header">
+        <img
+          id="bio-avatar-img"
+          class="bio-avatar"
+          src="./dev-avatar.jpg"
+          alt="Akram Taliq"
+          onerror="this.onerror=null;this.src='./icon-192.png';"
+        />
+        <div>
+          <div class="bio-role">Developer Bio</div>
+          <h2 id="bio-title" class="bio-name">Akram Taliq</h2>
+          <p class="bio-company">CEO, Tali-tech (Uganda)</p>
+        </div>
+      </div>
+      <p class="bio-body">
+        Akram Taliq is a Ugandan software developer, digital publisher, and CEO of Tali-tech
+        in Uganda, building mobile web apps, offline record-keeping tools, graphic design systems,
+        and arcade games.
+      </p>
+      <ul class="bio-meta">
+        <li><strong>Location:</strong> Kampala, Uganda (Equatorial Kampala Mall, Room 352)</li>
+        <li><strong>Ventures:</strong> Tali-tech, PEARL PRINTS &amp; Electronic Accessories, Tali Store Ug, Talichick</li>
+        <li><strong>Specialty:</strong> HTML5/JS apps, branding &amp; print design, digital e-books</li>
+        <li><strong>Storefront:</strong> Payhip digital editions &amp; GitHub Pages web releases</li>
+        <li><strong>Connection:</strong> <span id="offline-status">Checking...</span></li>
+        <li><strong>Cache Check:</strong> <span id="cache-check-status">Checking cached files...</span></li>
+      </ul>
+      <div class="bio-actions">
+        <button id="recheck-offline-btn" type="button">Run Quick Offline Check</button>
+        <button id="close-bio-btn" type="button">Back to Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / LEVEL CLEAR OVERLAY -->
+  <div id="overlay">
+    <h2 id="overlay-title">GAME OVER</h2>
+    <p id="overlay-msg">Score: 0</p>
+    <button id="retry-btn" class="neon-btn" type="button">PLAY AGAIN</button>
   </div>
 
   <script>
-    const introScreen = document.getElementById('intro-screen');
-    const startBtn = document.getElementById('start-btn');
-    const restartBtn = document.getElementById('restart-btn');
-    const overlayMsg = document.getElementById('overlay-msg');
-    const overlayTitle = document.getElementById('overlay-title');
-    const overlaySub = document.getElementById('overlay-sub');
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
+    // ---------- OFFLINE CACHE (Service Worker via Blob) ----------
+    const CACHE_NAME = "neon-bounce-talitech-v2";
+    const ASSETS = [
+      "./",
+      "./index.html",
+      "./manifest.json",
+      "./icon-192.png",
+      "./intro-bg.jpg",
+      "./dev-avatar.jpg"
+    ];
 
-    const scoreEl = document.getElementById('score');
-    const levelEl = document.getElementById('level');
-    const livesEl = document.getElementById('lives');
-    const bestEl = document.getElementById('best');
+    if ("serviceWorker" in navigator) {
+      const swCode = `
+        const CACHE_NAME = "${CACHE_NAME}";
+        const ASSETS = ${JSON.stringify(ASSETS)};
+        self.addEventListener("install", (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener("activate", (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) =>
+              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            )
+          );
+          self.clients.claim();
+        });
+        self.addEventListener("fetch", (event) => {
+          if (event.request.method !== "GET") return;
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              if (cached) return cached;
+              return fetch(event.request)
+                .then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match("./index.html"));
+            })
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
 
-    let W = 0, H = 0, dpr = 1;
-    let score = 0, level = 1, lives = 3;
-    let best = Number(localStorage.getItem('neon_bounce_best') || 0);
-    bestEl.textContent = best;
+    // ---------- SOUND ENGINE (Web Audio API - No extra files needed) ----------
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine", volume = 0.12, slideTo = null) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+      }
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      start() {
+        playTone(330, 0.1, "triangle", 0.14, 440);
+        setTimeout(() => playTone(523, 0.14, "triangle", 0.14, 660), 90);
+        setTimeout(() => playTone(784, 0.22, "sine", 0.14, 880), 180);
+      },
+      wall() {
+        playTone(260, 0.05, "sine", 0.08, 190);
+      },
+      paddle() {
+        playTone(420, 0.07, "triangle", 0.12, 560);
+      },
+      brick(combo = 1) {
+        const base = Math.min(900, 380 + combo * 45);
+        playTone(base, 0.09, "square", 0.06, base * 1.25);
+      },
+      loseLife() {
+        playTone(240, 0.18, "sawtooth", 0.1, 110);
+        setTimeout(() => playTone(140, 0.28, "sawtooth", 0.1, 70), 140);
+      },
+      levelUp() {
+        playTone(440, 0.1, "triangle", 0.12, 554);
+        setTimeout(() => playTone(554, 0.1, "triangle", 0.12, 659), 100);
+        setTimeout(() => playTone(880, 0.25, "sine", 0.14, 987), 200);
+      }
+    };
+
+    const soundBtn = document.getElementById("sound-btn");
+    soundBtn.addEventListener("click", () => {
+      unlockAudio();
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊 ON" : "🔇 OFF";
+    });
+
+    // ---------- DEVELOPER BIO MODAL & QUICK OFFLINE CHECK ----------
+    const bioModal = document.getElementById("bio-modal");
+    const offlineStatusEl = document.getElementById("offline-status");
+    const cacheCheckStatusEl = document.getElementById("cache-check-status");
+    let wasRunningBeforeBio = false;
+
+    function updateOfflineStatus() {
+      offlineStatusEl.textContent = navigator.onLine
+        ? "Online (Ready to cache)"
+        : "Offline Mode (Airplane / No Data)";
+    }
+
+    async function runQuickOfflineCheck() {
+      updateOfflineStatus();
+      if (!("caches" in window)) {
+        cacheCheckStatusEl.textContent = "Cache API not supported";
+        return;
+      }
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        let found = 0;
+        const missing = [];
+        for (const asset of ASSETS) {
+          const hit = await cache.match(asset);
+          if (hit) {
+            found++;
+          } else {
+            missing.push(asset.replace("./", ""));
+          }
+        }
+        cacheCheckStatusEl.textContent = missing.length === 0
+          ? `All ${found}/${ASSETS.length} files cached`
+          : `${found}/${ASSETS.length} cached (missing: ${missing.join(", ")})`;
+      } catch {
+        cacheCheckStatusEl.textContent = "Could not read cache yet";
+      }
+    }
+
+    function openBio() {
+      wasRunningBeforeBio = running;
+      running = false;
+      cancelAnimationFrame(animId);
+      runQuickOfflineCheck();
+      bioModal.classList.add("show");
+    }
+
+    function closeBio() {
+      bioModal.classList.remove("show");
+      if (wasRunningBeforeBio && introScreen.style.display === "none" && !overlay.classList.contains("show")) {
+        running = true;
+        animId = requestAnimationFrame(step);
+      }
+    }
+
+    document.getElementById("intro-bio-btn").addEventListener("click", () => {
+      unlockAudio();
+      openBio();
+    });
+    document.getElementById("hud-bio-btn").addEventListener("click", () => {
+      unlockAudio();
+      openBio();
+    });
+    document.getElementById("recheck-offline-btn").addEventListener("click", runQuickOfflineCheck);
+    document.getElementById("close-bio-btn").addEventListener("click", closeBio);
+    window.addEventListener("online", runQuickOfflineCheck);
+    window.addEventListener("offline", runQuickOfflineCheck);
+
+    // ---------- GAME STATE ----------
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const container = document.getElementById("canvas-container");
+
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const levelEl = document.getElementById("level");
+    const livesEl = document.getElementById("lives");
+    const introScreen = document.getElementById("intro-screen");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlayMsg = document.getElementById("overlay-msg");
+
+    let W = 0;
+    let H = 0;
     let running = false;
+    let animId = null;
 
-    const paddle = { w: 104, h: 14, x: 0, y: 0, color: '#00f0ff' };
-    let balls = [];
+    let score = 0;
+    let bestScore = Number(localStorage.getItem("neon_bounce_best") || 0);
+    let level = 1;
+    let lives = 3;
+    let combo = 0;
+
+    const paddle = { w: 100, h: 14, x: 0, y: 0 };
+    const ball = { r: 8, x: 0, y: 0, dx: 4, dy: -4, speed: 5 };
     let bricks = [];
-    let particles = [];
 
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = rect.width; H = rect.height;
-      canvas.width = W * dpr; canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      paddle.y = H - 48;
-      if (!paddle.x) paddle.x = (W - paddle.w) / 2;
-      paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
-    }
-    window.addEventListener('resize', resize);
+    const neonColors = ["#00e6ff", "#ff2bd6", "#39ff14", "#ffd500", "#8a2be2"];
 
-    function spawnBall() {
-      const speed = 4.6 + Math.min(level * 0.4, 2.5);
-      const angle = -Math.PI / 2 + (Math.random() * 0.7 - 0.35);
-      balls.push({
-        x: paddle.x + paddle.w / 2,
-        y: paddle.y - 12,
-        r: 8,
-        dx: Math.cos(angle) * speed,
-        dy: Math.sin(angle) * speed
-      });
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      W = canvas.width = Math.max(280, Math.floor(rect.width));
+      H = canvas.height = Math.max(360, Math.floor(rect.height));
+
+      paddle.w = Math.min(130, Math.max(82, Math.floor(W * 0.26)));
+      paddle.y = H - 36;
+      if (paddle.x === 0 || paddle.x + paddle.w > W) {
+        paddle.x = (W - paddle.w) / 2;
+      }
+      if (!running) resetBall();
+      buildBricks();
     }
 
-    function buildLevel() {
+    function buildBricks() {
       bricks = [];
-      const rows = Math.min(4 + level, 8);
-      const cols = 6;
+      const cols = W < 420 ? 5 : 7;
+      const rows = Math.min(7, 3 + level);
       const pad = 8;
-      const topOffset = 52;
-      const brickW = (W - pad * (cols + 1)) / cols;
-      const brickH = 22;
-      const colors = ['#ff2e97', '#00f0ff', '#ffe600', '#4dffb8', '#a855f7'];
+      const topOffset = 28;
+      const sidePad = 14;
+      const bw = (W - sidePad * 2 - pad * (cols - 1)) / cols;
+      const bh = 22;
+
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           bricks.push({
-            x: pad + c * (brickW + pad),
-            y: topOffset + r * (brickH + pad),
-            w: brickW,
-            h: brickH,
-            hp: r < 2 && level > 1 ? 2 : 1,
-            color: colors[r % colors.length]
+            x: sidePad + c * (bw + pad),
+            y: topOffset + r * (bh + pad),
+            w: bw,
+            h: bh,
+            color: neonColors[r % neonColors.length],
+            alive: true
           });
         }
       }
     }
 
-    function burst(x, y, color) {
-      for (let i = 0; i < 10; i++) {
-        particles.push({
-          x, y,
-          dx: (Math.random() - 0.5) * 6,
-          dy: (Math.random() - 0.5) * 6,
-          life: 24 + Math.random() * 14,
-          color
-        });
-      }
+    function resetBall() {
+      ball.speed = Math.min(9.5, 4.8 + (level - 1) * 0.65);
+      ball.x = W / 2;
+      ball.y = paddle.y - 24;
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      ball.dx = dir * ball.speed * 0.72;
+      ball.dy = -ball.speed;
+      combo = 0;
     }
 
-    function startGame() {
-      resize();
-      score = 0; level = 1; lives = 3;
+    function updateHUD() {
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("neon_bounce_best", String(bestScore));
+      }
       scoreEl.textContent = score;
+      bestEl.textContent = bestScore;
       levelEl.textContent = level;
       livesEl.textContent = lives;
-      paddle.x = (W - paddle.w) / 2;
-      balls = []; particles = [];
-      buildLevel();
-      spawnBall();
-      overlayMsg.classList.remove('show');
-      running = true;
-      requestAnimationFrame(loop);
     }
 
-    function endGame() {
-      running = false;
-      if (score > best) {
-        best = score;
-        localStorage.setItem('neon_bounce_best', best);
-        bestEl.textContent = best;
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = "rgba(0, 230, 255, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 36) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
       }
-      overlayTitle.textContent = 'GAME OVER';
-      overlaySub.textContent = `Score: ${score}  •  Best: ${best}`;
-      overlayMsg.classList.add('show');
+      for (let y = 0; y < H; y += 36) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      for (const b of bricks) {
+        if (!b.alive) continue;
+        ctx.save();
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fillRect(b.x, b.y, b.w, 5);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.shadowColor = "#00e6ff";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "#00e6ff";
+      ctx.beginPath();
+      ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.shadowColor = "#ff2bd6";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
-    function movePaddle(clientX) {
+    function step() {
+      if (!running) return;
+
+      ball.x += ball.dx;
+      ball.y += ball.dy;
+
+      if (ball.x - ball.r < 0) {
+        ball.x = ball.r;
+        ball.dx = Math.abs(ball.dx);
+        sfx.wall();
+      } else if (ball.x + ball.r > W) {
+        ball.x = W - ball.r;
+        ball.dx = -Math.abs(ball.dx);
+        sfx.wall();
+      }
+
+      if (ball.y - ball.r < 0) {
+        ball.y = ball.r;
+        ball.dy = Math.abs(ball.dy);
+        sfx.wall();
+      }
+
+      if (
+        ball.dy > 0 &&
+        ball.y + ball.r >= paddle.y &&
+        ball.y - ball.r <= paddle.y + paddle.h &&
+        ball.x >= paddle.x - ball.r &&
+        ball.x <= paddle.x + paddle.w + ball.r
+      ) {
+        const hitPos = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+        const angle = hitPos * (Math.PI / 3);
+        const speed = Math.min(10.5, Math.hypot(ball.dx, ball.dy) + 0.08);
+        ball.dx = speed * Math.sin(angle);
+        ball.dy = -Math.abs(speed * Math.cos(angle));
+        ball.y = paddle.y - ball.r;
+        combo = 0;
+        sfx.paddle();
+      }
+
+      let remaining = 0;
+      for (const b of bricks) {
+        if (!b.alive) continue;
+        remaining++;
+        if (
+          ball.x + ball.r > b.x &&
+          ball.x - ball.r < b.x + b.w &&
+          ball.y + ball.r > b.y &&
+          ball.y - ball.r < b.y + b.h
+        ) {
+          b.alive = false;
+          remaining--;
+          ball.dy = -ball.dy;
+          combo++;
+          score += 10 * level;
+          updateHUD();
+          sfx.brick(combo);
+          break;
+        }
+      }
+
+      if (remaining === 0) {
+        level++;
+        updateHUD();
+        buildBricks();
+        resetBall();
+        sfx.levelUp();
+      }
+
+      if (ball.y - ball.r > H) {
+        lives--;
+        updateHUD();
+        sfx.loseLife();
+        if (lives <= 0) {
+          running = false;
+          overlayTitle.textContent = "GAME OVER";
+          overlayMsg.textContent = `Score: ${score}  •  Best: ${bestScore}  •  Level ${level}`;
+          overlay.classList.add("show");
+          return;
+        }
+        resetBall();
+      }
+
+      draw();
+      animId = requestAnimationFrame(step);
+    }
+
+    function startNewGame() {
+      score = 0;
+      level = 1;
+      lives = 3;
+      updateHUD();
+      buildBricks();
+      paddle.x = (W - paddle.w) / 2;
+      resetBall();
+      overlay.classList.remove("show");
+      running = true;
+      cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(step);
+    }
+
+    function movePaddleTo(clientX) {
       const rect = canvas.getBoundingClientRect();
       const x = clientX - rect.left;
       paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w / 2));
     }
 
-    canvas.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      if (e.touches[0]) movePaddle(e.touches[0].clientX);
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        movePaddleTo(e.touches[0].clientX);
+        e.preventDefault();
+      }
     }, { passive: false });
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches[0]) movePaddle(e.touches[0].clientX);
+
+    canvas.addEventListener("touchstart", (e) => {
+      unlockAudio();
+      if (e.touches.length > 0) movePaddleTo(e.touches[0].clientX);
     }, { passive: true });
-    canvas.addEventListener('mousemove', (e) => {
-      if (running) movePaddle(e.clientX);
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (running) movePaddleTo(e.clientX);
     });
 
-    function loop() {
-      if (!running) return;
-      ctx.clearRect(0, 0, W, H);
-
-      // Bricks
-      for (const b of bricks) {
-        ctx.fillStyle = b.color;
-        ctx.globalAlpha = b.hp === 2 ? 1 : 0.85;
-        ctx.fillRect(b.x, b.y, b.w, b.h);
-        if (b.hp === 2) {
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // Paddle
-      ctx.fillStyle = paddle.color;
-      ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
-
-      // Balls
-      for (let i = balls.length - 1; i >= 0; i--) {
-        const ball = balls[i];
-        ball.x += ball.dx;
-        ball.y += ball.dy;
-
-        if (ball.x - ball.r < 0) { ball.x = ball.r; ball.dx *= -1; }
-        if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.dx *= -1; }
-        if (ball.y - ball.r < 0) { ball.y = ball.r; ball.dy *= -1; }
-
-        // Paddle hit
-        if (
-          ball.dy > 0 &&
-          ball.y + ball.r >= paddle.y &&
-          ball.y - ball.r <= paddle.y + paddle.h &&
-          ball.x >= paddle.x &&
-          ball.x <= paddle.x + paddle.w
-        ) {
-          const hitPos = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-          const speed = Math.hypot(ball.dx, ball.dy);
-          const angle = hitPos * (Math.PI / 3);
-          ball.dx = Math.sin(angle) * speed;
-          ball.dy = -Math.cos(angle) * speed;
-          ball.y = paddle.y - ball.r;
-        }
-
-        // Brick hit
-        for (let j = bricks.length - 1; j >= 0; j--) {
-          const b = bricks[j];
-          if (
-            ball.x + ball.r > b.x &&
-            ball.x - ball.r < b.x + b.w &&
-            ball.y + ball.r > b.y &&
-            ball.y - ball.r < b.y + b.h
-          ) {
-            ball.dy *= -1;
-            b.hp -= 1;
-            burst(ball.x, ball.y, b.color);
-            if (b.hp <= 0) {
-              bricks.splice(j, 1);
-              score += 10;
-              scoreEl.textContent = score;
-            }
-            break;
-          }
-        }
-
-        // Bottom miss
-        if (ball.y - ball.r > H) {
-          balls.splice(i, 1);
-          continue;
-        }
-
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-      }
-
-      // Particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.dx; p.y += p.dy; p.life -= 1;
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0, p.life / 30);
-        ctx.fillRect(p.x, p.y, 4, 4);
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-      ctx.globalAlpha = 1;
-
-      // Life or Level clear
-      if (balls.length === 0) {
-        lives -= 1;
-        livesEl.textContent = lives;
-        if (lives <= 0) { endGame(); return; }
-        spawnBall();
-      }
-      if (bricks.length === 0) {
-        level += 1;
-        levelEl.textContent = level;
-        buildLevel();
-        balls = [];
-        spawnBall();
-      }
-
-      requestAnimationFrame(loop);
-    }
-
-    startBtn.addEventListener('click', () => {
-      introScreen.classList.add('hidden');
-      startGame();
+    document.getElementById("play-btn").addEventListener("click", () => {
+      unlockAudio();
+      sfx.start();
+      introScreen.classList.add("is-leaving");
+      setTimeout(() => {
+        introScreen.style.display = "none";
+      }, 450);
+      startNewGame();
     });
-    restartBtn.addEventListener('click', startGame);
+
+    document.getElementById("retry-btn").addEventListener("click", () => {
+      unlockAudio();
+      sfx.start();
+      startNewGame();
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    updateHUD();
+    resizeCanvas();
+    draw();
   </script>
 </body>
 </html>
+  
