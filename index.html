@@ -240,7 +240,7 @@
     }
 
     /* ---------- AKRAM TALIQ OFFICIAL PORTFOLIO MODAL ---------- */
-    #bio-modal {
+    #portfolio-modal {
       position: fixed;
       inset: 0;
       display: none;
@@ -251,7 +251,7 @@
       z-index: 70;
     }
 
-    #bio-modal.show {
+    #portfolio-modal.show {
       display: flex;
     }
 
@@ -323,7 +323,7 @@
       color: #ffd166;
     }
 
-    .pf-typing {
+    .pf-subtitle {
       margin: 0;
       font-size: 12.5px;
       color: #168cff;
@@ -440,47 +440,12 @@
       background: #128c52;
     }
 
-    .bio-meta {
-      list-style: none;
-      margin: 0 0 12px;
-      padding: 0;
-      display: grid;
-      gap: 6px;
-      font-size: 12px;
-      color: #bceeff;
-    }
-
-    .bio-meta li {
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid #263b59;
-    }
-
-    .bio-actions {
+    .pf-actions {
       display: grid;
       gap: 8px;
     }
 
-    .bio-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    #recheck-offline-btn {
-      width: 100%;
-      background: rgba(22, 140, 255, 0.15);
-      color: #a8d4ff;
-      border: 1px solid rgba(22, 140, 255, 0.6);
-      border-radius: 10px;
-      padding: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    #close-bio-btn {
+    #close-portfolio-btn {
       width: 100%;
       background: rgba(255, 209, 102, 0.18);
       color: #ffd166;
@@ -572,7 +537,7 @@
       <div class="intro-actions">
         <button id="play-btn" class="neon-btn" type="button">PLAY GAME</button>
         <div class="intro-sub-row">
-          <button id="intro-bio-btn" class="secondary-btn" type="button">Akram Taliq Portfolio</button>
+          <button id="intro-portfolio-btn" class="secondary-btn" type="button">Portfolio &amp; Contact</button>
           <button id="intro-sound-btn" class="secondary-btn" type="button">🔊 Intro Sound</button>
         </div>
       </div>
@@ -590,7 +555,7 @@
       </div>
       <div class="hud-group">
         <button id="pause-btn" class="hud-btn" type="button">⏸ Pause</button>
-        <button id="hud-bio-btn" class="hud-btn" type="button">Portfolio</button>
+        <button id="hud-portfolio-btn" class="hud-btn" type="button">Portfolio</button>
         <button id="sound-btn" class="hud-btn" type="button">🔊</button>
       </div>
     </div>
@@ -601,7 +566,7 @@
   </div>
 
   <!-- AKRAM TALIQ OFFICIAL PORTFOLIO MODAL -->
-  <div id="bio-modal" role="dialog" aria-modal="true" aria-labelledby="bio-title">
+  <div id="portfolio-modal" role="dialog" aria-modal="true" aria-labelledby="portfolio-title">
     <div class="portfolio-shell">
       <div class="pf-top">
         <div class="pf-brand">Akram<span>Taliq</span></div>
@@ -610,7 +575,6 @@
 
       <div class="pf-hero">
         <img
-          id="bio-avatar-img"
           class="pf-avatar"
           src="./dev-avatar.jpg"
           alt="Akram Taliq"
@@ -618,8 +582,8 @@
         />
         <div>
           <p class="pf-welcome">Welcome to My Official Portfolio</p>
-          <h2 id="bio-title">Akram <span>Taliq</span></h2>
-          <p class="pf-typing">Software Engineer • Developer • Media Creator</p>
+          <h2 id="portfolio-title">Akram <span>Taliq</span></h2>
+          <p class="pf-subtitle">Software Engineer • Developer • Media Creator</p>
         </div>
       </div>
 
@@ -707,23 +671,13 @@
         <a class="pf-btn wa" href="https://wa.me/256703301647" target="_blank" rel="noopener">WhatsApp</a>
       </div>
 
-      <div class="pf-section-title">Game &amp; Offline Status</div>
-      <ul class="bio-meta">
-        <li><strong>Best Score:</strong> <span id="bio-best-score">0</span></li>
-        <li><strong>Connection:</strong> <span id="offline-status">Checking...</span></li>
-        <li><strong>Cache Check:</strong> <span id="cache-check-status">Checking cached files...</span></li>
-      </ul>
-
-      <div class="bio-actions">
-        <div class="bio-row">
-          <button id="recheck-offline-btn" type="button">Check Offline</button>
-          <button id="bio-reset-best-btn" class="danger-btn" type="button">Reset Best Score</button>
-        </div>
-        <button id="close-bio-btn" type="button">Back to Game</button>
+      <div class="pf-actions">
+        <button id="portfolio-reset-best-btn" class="danger-btn" type="button">Reset Best Score</button>
+        <button id="close-portfolio-btn" type="button">Back to Game</button>
       </div>
 
       <div class="pf-footer">
-        © <span id="pf-year"></span> Akram Taliq. All rights reserved.
+        © <span id="pf-year"></span> Akram Taliq • Taliq-tech. All rights reserved.
       </div>
     </div>
   </div>
@@ -741,17 +695,7 @@
   <script>
     document.getElementById("pf-year").textContent = new Date().getFullYear();
 
-    // ---------- OFFLINE CACHE (Standalone Service Worker) ----------
-    const CACHE_NAME = "neon-bounce-taliqtech-v8";
-    const ASSETS = [
-      "./",
-      "./index.html",
-      "./manifest.json",
-      "./icon-192.png",
-      "./intro-bg.jpg",
-      "./dev-avatar.jpg"
-    ];
-
+    // ---------- SERVICE WORKER ----------
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -854,7 +798,6 @@
       });
     });
 
-    // Attempt intro sound on first user gesture while on the intro screen
     ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
       window.addEventListener(evt, triggerIntroSoundOnce, { once: true, passive: true });
     });
@@ -864,11 +807,7 @@
     });
 
     // ---------- UI ELEMENTS ----------
-    const bioModal = document.getElementById("bio-modal");
-    const offlineStatusEl = document.getElementById("offline-status");
-    const cacheCheckStatusEl = document.getElementById("cache-check-status");
-    const bioBestScoreEl = document.getElementById("bio-best-score");
-
+    const portfolioModal = document.getElementById("portfolio-modal");
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     const container = document.getElementById("canvas-container");
@@ -891,7 +830,7 @@
     let running = false;
     let paused = false;
     let animId = null;
-    let wasRunningBeforeBio = false;
+    let wasRunningBeforeModal = false;
 
     let score = 0;
     let bestScore = Number(localStorage.getItem("neon_bounce_best") || 0);
@@ -915,7 +854,6 @@
       }
       scoreEl.textContent = score;
       bestEl.textContent = bestScore;
-      bioBestScoreEl.textContent = bestScore;
       levelEl.textContent = level;
       livesEl.textContent = lives;
     }
@@ -930,53 +868,23 @@
       }
     }
 
-    document.getElementById("bio-reset-best-btn").addEventListener("click", resetBestScore);
+    document.getElementById("portfolio-reset-best-btn").addEventListener("click", resetBestScore);
     overlayResetBestBtn.addEventListener("click", resetBestScore);
 
-    // ---------- OFFLINE CHECK & PORTFOLIO MODAL ----------
-    function updateOfflineStatus() {
-      offlineStatusEl.textContent = navigator.onLine
-        ? "Online (Ready to cache)"
-        : "Offline Mode (No Data)";
-    }
-
-    async function runQuickOfflineCheck() {
-      updateOfflineStatus();
-      if (!("caches" in window)) {
-        cacheCheckStatusEl.textContent = "Cache API not supported";
-        return;
-      }
-      try {
-        const cache = await caches.open(CACHE_NAME);
-        let found = 0;
-        const missing = [];
-        for (const asset of ASSETS) {
-          const hit = await cache.match(asset);
-          if (hit) found++;
-          else missing.push(asset.replace("./", ""));
-        }
-        cacheCheckStatusEl.textContent = missing.length === 0
-          ? `All ${found}/${ASSETS.length} files cached`
-          : `${found}/${ASSETS.length} cached (missing: ${missing.join(", ")})`;
-      } catch {
-        cacheCheckStatusEl.textContent = "Could not read cache yet";
-      }
-    }
-
-    function openBio() {
-      wasRunningBeforeBio = running && !paused;
-      if (wasRunningBeforeBio) {
+    // ---------- PORTFOLIO MODAL ----------
+    function openPortfolio() {
+      wasRunningBeforeModal = running && !paused;
+      if (wasRunningBeforeModal) {
         running = false;
         cancelAnimationFrame(animId);
       }
       updateHUD();
-      runQuickOfflineCheck();
-      bioModal.classList.add("show");
+      portfolioModal.classList.add("show");
     }
 
-    function closeBio() {
-      bioModal.classList.remove("show");
-      if (wasRunningBeforeBio && introScreen.style.display === "none" && !overlay.classList.contains("show")) {
+    function closePortfolio() {
+      portfolioModal.classList.remove("show");
+      if (wasRunningBeforeModal && introScreen.style.display === "none" && !overlay.classList.contains("show")) {
         running = true;
         paused = false;
         pauseBtn.textContent = "⏸ Pause";
@@ -985,17 +893,14 @@
       }
     }
 
-    document.getElementById("intro-bio-btn").addEventListener("click", () => { unlockAudio(); openBio(); });
-    document.getElementById("hud-bio-btn").addEventListener("click", () => { unlockAudio(); openBio(); });
-    document.getElementById("recheck-offline-btn").addEventListener("click", runQuickOfflineCheck);
-    document.getElementById("close-bio-btn").addEventListener("click", closeBio);
-    document.getElementById("pf-top-close").addEventListener("click", closeBio);
-    window.addEventListener("online", runQuickOfflineCheck);
-    window.addEventListener("offline", runQuickOfflineCheck);
+    document.getElementById("intro-portfolio-btn").addEventListener("click", () => { unlockAudio(); openPortfolio(); });
+    document.getElementById("hud-portfolio-btn").addEventListener("click", () => { unlockAudio(); openPortfolio(); });
+    document.getElementById("close-portfolio-btn").addEventListener("click", closePortfolio);
+    document.getElementById("pf-top-close").addEventListener("click", closePortfolio);
 
     // ---------- PAUSE / RESUME ----------
     function togglePause() {
-      if (introScreen.style.display !== "none" || bioModal.classList.contains("show")) return;
+      if (introScreen.style.display !== "none" || portfolioModal.classList.contains("show")) return;
       if (overlay.classList.contains("show") && overlayTitle.textContent === "GAME OVER") return;
 
       if (!paused) {
