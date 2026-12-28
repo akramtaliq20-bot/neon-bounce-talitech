@@ -1,4 +1,4 @@
-const CACHE_NAME = "neon-bounce-talitech-v4;
+const CACHE_NAME = "neon-bounce-taliqtech-v8;
 const ASSETS = [
   "./",
   "./index.html",
