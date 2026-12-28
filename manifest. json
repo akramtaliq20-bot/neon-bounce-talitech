@@ -1,22 +1,18 @@
-{
-  "name": "Neon Bounce — Tali-tech",
+ {
+  "name": "Neon Bounce",
   "short_name": "Neon Bounce",
-  "description": "Neon Bounce arcade game designed from Tali-tech by AkramTaliq.",
+  "description": "Neon Bounce is an offline-ready HTML5 arcade brick breaker game by Akram Taliq, CEO of Tali-tech in Uganda.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070714",
-  "theme_color": "#070714",
+  "background_color": "#0d0f1a",
+  "theme_color": "#00e6ff",
   "icons": [
     {
       "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "sizes": "192x192"
     }
   ]
 }
